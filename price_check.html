@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Price Check — Card Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#10101c;--surface2:#18182a;--border:#24243a;--accent:#7fff00;--accent2:#ff6b35;--text:#f0f0f8;--muted:#808090;--success:#47ffb2;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(127,255,0,0.05) 0%,transparent 60%);pointer-events:none;}
+nav{padding:20px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(8,8,16,0.9);backdrop-filter:blur(20px);z-index:100;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-1px;text-decoration:none;color:var(--text);}
+.logo span{color:var(--accent);}
+.nav-links{display:flex;align-items:center;gap:24px;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;transition:color 0.2s;font-family:'Inter',sans-serif;}
+.nav-links a:hover{color:var(--text);}
+.nav-premium-link{display:inline-flex;align-items:center;gap:5px;}
+.nav-premium-badge{font-size:9px;background:rgba(127,255,0,0.15);border:1px solid rgba(127,255,0,0.35);color:var(--accent);padding:1px 5px;border-radius:4px;letter-spacing:1px;font-family:'Syne',sans-serif;font-weight:700;}
+.nav-cta{background:var(--accent);color:#080810;padding:10px 24px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;text-decoration:none;letter-spacing:1px;}
+main{max-width:1100px;margin:0 auto;padding:60px 40px 100px;}
+.free-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(71,255,178,0.08);border:1px solid rgba(71,255,178,0.25);border-radius:20px;padding:6px 16px;font-size:11px;letter-spacing:2px;color:var(--success);margin-bottom:20px;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:700;}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 2s infinite;}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,54px);font-weight:700;letter-spacing:-1.5px;text-align:center;margin-bottom:12px;}
+h1 span{color:var(--accent);}
+.page-sub{color:var(--muted);text-align:center;font-size:15px;margin-bottom:40px;}
+.search-wrap{max-width:640px;margin:0 auto 40px;position:relative;}
+.search-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 120px 18px 20px;color:var(--text);font-size:16px;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s;}
+.search-input::placeholder{color:var(--muted);}
+.search-input:focus{border-color:rgba(127,255,0,0.4);}
+.search-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--accent);color:#080810;border:none;border-radius:8px;padding:10px 20px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;letter-spacing:1px;transition:background 0.2s;white-space:nowrap;}
+.search-btn:hover{background:#a0ff40;}
+.popular-wrap{max-width:640px;margin:0 auto 48px;}
+.popular-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-family:'Syne',sans-serif;font-weight:600;}
+.popular-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.popular-tag{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;color:var(--text);cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif;}
+.popular-tag:hover{border-color:var(--accent);color:var(--accent);}
+#results{margin-top:0;}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;}
+.card-item{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color 0.25s,transform 0.25s;}
+.card-item:hover{border-color:rgba(127,255,0,0.25);transform:translateY(-3px);}
+.card-img-wrap{background:var(--surface2);height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+.card-img{width:auto;height:100%;max-width:100%;object-fit:contain;display:block;}
+.card-img-placeholder{font-size:48px;opacity:0.15;}
+.card-body{padding:16px;}
+.card-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;line-height:1.3;}
+.card-set{font-size:11px;color:var(--muted);margin-bottom:12px;}
+.card-prices{display:flex;flex-direction:column;gap:5px;}
+.price-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;}
+.price-type{color:var(--muted);}
+.price-val{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);}
+.price-val.unavail{color:#404050;}
+.card-num{font-size:10px;color:#404050;margin-top:10px;letter-spacing:0.5px;}
+.loading{text-align:center;padding:80px;color:var(--muted);}
+.loading-spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;}
+.loading-text{font-size:14px;}
+.empty{text-align:center;padding:80px;color:var(--muted);}
+.empty-icon{font-size:52px;margin-bottom:20px;}
+.empty-text{font-size:16px;font-family:'Syne',sans-serif;font-weight:700;margin-bottom:8px;}
+.empty-hint{font-size:13px;color:#404050;}
+.error-msg{text-align:center;padding:40px;color:#ff6b6b;font-size:14px;}
+.results-count{font-size:12px;color:var(--muted);margin-bottom:20px;font-family:'Inter',sans-serif;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.nav-ham{display:none;background:none;border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:20px;line-height:1;flex-shrink:0;}
+@media(max-width:768px){
+  nav{padding:16px 20px;flex-wrap:wrap;gap:0;}
+  .nav-ham{display:block;}
+  .nav-links{display:none;width:100%;flex-direction:column;gap:0;padding:8px 0;border-top:1px solid var(--border);margin-top:12px;order:3;}
+  .nav-links.open{display:flex;}
+  .nav-links a{padding:12px 4px;border-bottom:1px solid rgba(36,36,58,0.5);font-size:14px;letter-spacing:0;}
+  .nav-links a:last-child{border:none;}
+  .nav-cta{margin-top:8px;text-align:center;padding:13px;border-radius:8px;}
+  main{padding:40px 20px 60px;}
+  h1{font-size:clamp(28px,8vw,44px);letter-spacing:-1px;}
+  .search-input{padding:16px 90px 16px 16px;font-size:14px;}
+  .search-btn{padding:8px 14px;font-size:12px;}
+  .results-grid{grid-template-columns:1fr 1fr;}
+  .card-img-wrap{height:140px;}
+  .popular-tags{gap:6px;}
+  .popular-tag{font-size:11px;padding:5px 10px;}
+  footer{padding:24px 20px;}
+}
+@media(max-width:420px){
+  .results-grid{grid-template-columns:1fr;}
+}
+footer{padding:40px;border-top:1px solid var(--border);text-align:center;color:#404050;font-size:12px;margin-top:80px;font-family:'Inter',sans-serif;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="logo">Card <span>Radar</span></a>
+  <button class="nav-ham" onclick="document.getElementById('nav-price').classList.toggle('open')">&#9776;</button>
+  <div class="nav-links" id="nav-price">
+    <a href="/marketplace" class="nav-premium-link">Marketplace <span class="nav-premium-badge">PRO</span></a>
+    <a href="/ai-grading" class="nav-premium-link">AI Grading <span class="nav-premium-badge">PRO</span></a>
+    <a href="/listing-generator">Listing Generator</a>
+    <a href="/price-check">Price Check</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/login">Log in</a>
+    <a href="/signup" class="nav-cta">Get Started</a>
+  </div>
+</nav>
+
+<main>
+  <h1>Pokémon <span>Price Check</span></h1>
+  <p class="page-sub">Search the full Pokémon TCG card directory and get live TCGPlayer market prices instantly.</p>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search any card — Charizard, Pikachu VMAX, Mewtwo..." autocomplete="off">
+    <button class="search-btn" onclick="doSearch()">Search</button>
+  </div>
+
+  <div class="popular-wrap">
+    <div class="popular-title">Popular searches</div>
+    <div class="popular-tags">
+      <span class="popular-tag" onclick="quickSearch('Charizard')">Charizard</span>
+      <span class="popular-tag" onclick="quickSearch('Pikachu')">Pikachu</span>
+      <span class="popular-tag" onclick="quickSearch('Mewtwo')">Mewtwo</span>
+      <span class="popular-tag" onclick="quickSearch('Umbreon VMAX')">Umbreon VMAX</span>
+      <span class="popular-tag" onclick="quickSearch('Rayquaza')">Rayquaza</span>
+      <span class="popular-tag" onclick="quickSearch('Lugia')">Lugia</span>
+      <span class="popular-tag" onclick="quickSearch('Blastoise')">Blastoise</span>
+      <span class="popular-tag" onclick="quickSearch('Gengar VMAX')">Gengar VMAX</span>
+      <span class="popular-tag" onclick="quickSearch('Eevee')">Eevee</span>
+      <span class="popular-tag" onclick="quickSearch('Snorlax')">Snorlax</span>
+    </div>
+  </div>
+
+  <div id="results"></div>
+</main>
+
+<footer>© 2026 Card Radar · Prices sourced from Pokémon TCG API & TCGPlayer</footer>
+
+<script>
+const input = document.getElementById('searchInput');
+const resultsEl = document.getElementById('results');
+
+input.addEventListener('keydown', e => { if(e.key==='Enter') doSearch(); });
+
+function quickSearch(term){
+  input.value = term;
+  doSearch();
+}
+
+function doSearch(){
+  const q = input.value.trim();
+  if(!q) return;
+  resultsEl.innerHTML = '<div class="loading"><div class="loading-spinner"></div><div class="loading-text">Searching cards...</div></div>';
+  fetch('/api/price-check?q=' + encodeURIComponent(q))
+    .then(r=>r.json())
+    .then(data=>{
+      if(data.error){ resultsEl.innerHTML = '<div class="error-msg">'+data.error+'</div>'; return; }
+      if(!data.cards || data.cards.length===0){
+        resultsEl.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">No cards found for "'+escHtml(q)+'"</div><div class="empty-hint">Try a different name or check the spelling.</div></div>';
+        return;
+      }
+      let html = '<div class="results-count">'+data.cards.length+' card'+(data.cards.length!==1?'s':'')+' found</div>';
+      html += '<div class="results-grid">';
+      data.cards.forEach(c=>{
+        const prices = c.prices;
+        let priceRows = '';
+        if(prices.holofoil) priceRows += `<div class="price-row"><span class="price-type">Holo</span><span class="price-val">$${prices.holofoil}</span></div>`;
+        if(prices.normal) priceRows += `<div class="price-row"><span class="price-type">Normal</span><span class="price-val">$${prices.normal}</span></div>`;
+        if(prices.reverseHolofoil) priceRows += `<div class="price-row"><span class="price-type">Reverse Holo</span><span class="price-val">$${prices.reverseHolofoil}</span></div>`;
+        if(!priceRows) priceRows = '<div class="price-row"><span class="price-val unavail">Price unavailable</span></div>';
+
+        const imgHtml = c.image
+          ? `<img class="card-img" src="${escHtml(c.image)}" alt="${escHtml(c.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="card-img-placeholder" style="display:none;">🃏</span>`
+          : `<span class="card-img-placeholder">🃏</span>`;
+
+        html += `<div class="card-item">
+          <div class="card-img-wrap">${imgHtml}</div>
+          <div class="card-body">
+            <div class="card-name">${escHtml(c.name)}</div>
+            <div class="card-set">${escHtml(c.set)}</div>
+            <div class="card-prices">${priceRows}</div>
+            <div class="card-num">${escHtml(c.number)}</div>
+          </div>
+        </div>`;
+      });
+      html += '</div>';
+      resultsEl.innerHTML = html;
+    })
+    .catch(()=>{ resultsEl.innerHTML = '<div class="error-msg">Failed to fetch prices. Please try again.</div>'; });
+}
+
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
